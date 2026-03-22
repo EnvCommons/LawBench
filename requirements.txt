@@ -1,0 +1,8 @@
+openreward
+pydantic
+rouge-chinese
+jieba
+cn2an
+numpy
+pypinyin
+python-Levenshtein
