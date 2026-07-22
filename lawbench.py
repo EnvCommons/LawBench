@@ -14,7 +14,7 @@ import re
 
 from pydantic import BaseModel
 
-from openreward.environments import Environment, JSONObject, Server, TextBlock, ToolOutput, tool
+from openreward.environments import Environment, JSONObject, Server, TextBlock, ToolOutput, terminal, tool
 
 import scoring
 from task_config import TASK_CONFIG, TASK_IDS
@@ -83,9 +83,17 @@ class LawBench(Environment):
         question = self.task_spec["question"]
         return [TextBlock(type="text", text=f"{instruction}\n\n{question}")]
 
+    @terminal
     @tool
     async def submit(self, params: SubmitParams) -> ToolOutput:
-        """Submit your answer for grading. This will end the episode."""
+        """Grade the assistant's final message against the gold answer.
+
+        Terminal tool: hidden from the model, which replies with its answer as
+        an ordinary message rather than calling a tool. The harness routes that
+        message text here for programmatic scoring (ROUGE-L / F1 / accuracy /
+        etc. depending on the task). Since this is the environment's only
+        tool, the model is given no tools at all.
+        """
         reward = self._score(params.answer)
         return ToolOutput(
             blocks=[TextBlock(type="text", text=f"Score: {reward:.4f}")],

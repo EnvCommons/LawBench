@@ -57,7 +57,11 @@ Rewards are continuous in [0, 1], computed per-example.
 
 ## Tools
 
-- `submit(answer: str)` — Submit an answer for grading. Single-turn; ends the episode.
+None. The model is given no tools: it answers the question as an ordinary
+message, and that message ends the rollout.
+
+Grading runs through a hidden `@terminal` tool, which applies the task's
+programmatic scoring metric (ROUGE-L, F1, accuracy, etc.) to the message text.
 
 ## Time Horizon
 
